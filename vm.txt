@@ -1,0 +1,27 @@
+head -1 /etc/os-release
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+uname -r
+6.18.33.2-microsoft-standard-WSL2
+docker info --format '{{.OperatingSystem}} | {{.OSType}} | {{.KernelVersion}}'
+Ubuntu 24.04.5 LTS | linux | 6.18.33.2-microsoft-standard-WSL2
+docker run -d --rm --name clubs-hw5 -p 127.0.0.1:8000:8000 clubs-hw5
+91f476af549d7c5e7c293915f5bf9abe381d8676b995810876babdc87194da3e
+curl -fs --retry 20 --retry-connrefused --retry-all-errors --retry-delay 1 --max-time 3 -w '\n' http://127.0.0.1:8000/healthz
+{"status":"ok"}
+docker ps --filter name=clubs-hw5
+CONTAINER ID   IMAGE       COMMAND                  CREATED        STATUS        PORTS                      NAMES
+91f476af549d   clubs-hw5   "python server.py --…"   1 second ago   Up 1 second   127.0.0.1:8000->8000/tcp   clubs-hw5
+curl -sS -w '\n' http://127.0.0.1:8000/mcp -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"curl","version":"1.0"}}}'
+{"jsonrpc":"2.0","id":1,"result":{"capabilities":{"prompts":{"listChanged":false},"resources":{"listChanged":false,"subscribe":false},"tools":{"listChanged":false}},"protocolVersion":"2025-11-25","serverInfo":{"name":"Клубное расписание","version":"0.1.0"}}}
+curl -sS -w '\n' -i http://127.0.0.1:8000/mcp -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -H "MCP-Protocol-Version: 2025-11-25" -d '{"jsonrpc":"2.0","method":"notifications/initialized"}'
+HTTP/1.1 202 Accepted
+date: Sun, 20 Dec 2026 15:10:51 GMT
+server: uvicorn
+content-type: application/json
+content-length: 0
+
+
+curl -sS -w '\n' http://127.0.0.1:8000/mcp -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -H "MCP-Protocol-Version: 2025-11-25" -d '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
+{"jsonrpc":"2.0","id":2,"result":{"tools":[{"description":"Проверить связь с сервером","inputSchema":{"properties":{},"type":"object","title":"pingArguments"},"name":"ping","outputSchema":{"properties":{"result":{"title":"Result","type":"string"}},"required":["result"],"type":"object","title":"pingOutput"}},{"description":"Найти аудиторию клуба по точному идентификатору","inputSchema":{"properties":{"club_id":{"title":"Club Id","type":"string"}},"required":["club_id"],"type":"object","title":"lookup_club_roomArguments"},"name":"lookup_club_room","outputSchema":{"properties":{"result":{"title":"Result","type":"string"}},"required":["result"],"type":"object","title":"lookup_club_roomOutput"}}]}}
+curl -sS -w '\n' http://127.0.0.1:8000/mcp -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -H "MCP-Protocol-Version: 2025-11-25" -d '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"lookup_club_room","arguments":{"club_id":"orbit"}}}'
+{"jsonrpc":"2.0","id":4,"result":{"content":[{"text":"Б-204","type":"text"}],"isError":false,"structuredContent":{"result":"Б-204"}}}
